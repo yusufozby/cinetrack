@@ -63,7 +63,7 @@
 
     <div class="mt-6 flex items-center justify-between rounded-xl border border-neutral-800 bg-neutral-900 px-5 py-4">
         <span class="text-neutral-400">Toplam</span>
-        <span class="text-xl font-bold text-white">{{ number_format($booking->total_price, 2, ',', '.') }} ₺</span>
+        <span class="text-xl font-bold text-white">{{ number_format($booking->tickets->sum('price'), 2, ',', '.') }} ₺</span>
     </div>
 </div>
 @endsection
