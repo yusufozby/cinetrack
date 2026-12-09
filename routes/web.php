@@ -2,15 +2,21 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\CinemaController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\ShowtimeController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserController;
+use App\Models\Cinema;
 use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/filmler');
-Route::get('/filmler', [MovieController::class, 'index'])->name('home');
+Route::get('/filmler', [MovieController::class, 'index'])->name('movies.index');
 Route::get('/filmler/detay/{movie}', [MovieController::class, 'show'])->name('movies.show');
+Route::get('/sinemalar', [CinemaController::class, 'index'])->name('cinemas.index');
+Route::get('/sinemalar/{cinema}', [CinemaController::class, 'show'])
+    ->name('cinemas.show');
+
 Route::middleware('guest')->group(function () {
 Route::get('/giris', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/giris', [AuthController::class, 'login'])->name('login.submit');
@@ -25,7 +31,9 @@ Route::post('/şifremi-unuttum', [AuthController::class, 'sendResetPasswordEmail
 Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('auth.reset-password');
 Route::post('/reset-password', [AuthController::class, 'resetPasswordForm'])->name('auth.reset-password.submit');
 
+
 });
+
 
 // Sadece giriş yapmışlar
 Route::middleware('auth')->group(function () {
@@ -33,12 +41,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/profil', [UserController::class, 'showProfile'])->name('user.profile');
     Route::get('/biletler', [TicketController::class, 'index'])->name('tickets.index');
     Route::get('/biletler/{booking}', [TicketController::class, 'show'])->name('tickets.show');
-   Route::get('/rezervasyon/{showtime}/oluştur', [BookingController::class, 'create'])
-        ->name('bookings.create');
+   Route::get('/rezervasyon/{showtime}/oluştur', [BookingController::class, 'create'])->name('bookings.create');
 Route::get('/seans/{showtime}/koltuklar', [ShowtimeController::class, 'seats'])->name('showtimes.seats');
-    Route::get('/rezervasyon/{booking}/basarili', [BookingController::class, 'checkout'])->name('bookings.checkout');
+    Route::get('/rezervasyon/{booking}/odeme', [BookingController::class, 'checkout'])->name('bookings.checkout');
     Route::get('/rezervasyon/{booking}/success', [BookingController::class, 'success'])->name('bookings.success');
-Route::post('/seans/{showtime}/rezervasyon', [BookingController::class, 'store'])
-    ->name('bookings.store');
+Route::post('/seans/{showtime}/rezervasyon', [BookingController::class, 'store'])->name('bookings.store');
+Route::post('/rezervasyon/{booking}/odeme', [BookingController::class, 'pay'])
+    ->name('bookings.pay');
+  Route::post('/rezervasyon/{booking}/kupon', [BookingController::class, 'applyCoupon'])
+    ->name('bookings.coupon');
+
 
 });

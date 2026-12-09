@@ -44,7 +44,7 @@
                 <div class="rounded-2xl border border-dashed border-neutral-800 p-12 text-center">
                     <p class="text-neutral-400">{{ $key === 'upcoming' ? 'Yaklaşan biletiniz yok.' : 'Geçmiş biletiniz bulunmuyor.' }}</p>
                     @if($key === 'upcoming')
-                        <a href="{{ route('home') }}" class="mt-4 inline-block rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-500">Filmlere göz at</a>
+                        <a href="{{ route('movies.index') }}" class="mt-4 inline-block rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-500">Filmlere göz at</a>
                     @endif
                 </div>
             @endforelse

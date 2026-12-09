@@ -64,6 +64,7 @@ class BookingService
                 'user_id' => $userId,
                 'showtime_id' => $showtime->id,
                 'code' => Str::upper(Str::random(10)),
+                'expires_at' => now()->addMinutes(15),
             ]);
 
             foreach ($selections as $selection) {
@@ -81,8 +82,17 @@ class BookingService
                     'showtime_id' => $showtime->id,
                     'ticket_type_id' => $ticketType->id,
                     'price' => $price,
+
                 ]);
             }
+            foreach($seatIds as $seatId) {
+                $seat = Seat::find($seatId);
+                if ($seat) {
+                    $seat->type = 'occupied';
+                    $seat->save();
+                }
+            }
+
 
             return $booking;
         });

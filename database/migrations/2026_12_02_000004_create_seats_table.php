@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('hall_id')->constrained()->cascadeOnDelete();
             $table->string('row', 3);                      // A, B, C ...
             $table->unsignedSmallInteger('number');        // 1, 2, 3 ...
-            $table->string('type', 20)->default('standard'); // standard, vip, disabled
+            $table->enum('type', ['standard', 'vip', 'disabled', 'occupied'])->default('standard');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 

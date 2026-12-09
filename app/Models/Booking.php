@@ -13,13 +13,18 @@ protected $fillable = [
         'showtime_id',
         'status',
         'expires_at',
-        'code'
+        'code',
+        'coupon_id'
+
     ];
     public function user()
     {
         return $this->belongsTo(User::class);
     }
-
+public function coupon()
+{
+    return $this->belongsTo(Coupon::class);
+}
     public function showtime()
     {
         return $this->belongsTo(Showtime::class,'showtime_id');
@@ -34,5 +39,7 @@ protected $fillable = [
     return [
         'expires_at' => 'datetime',
     ];
+
 }
+
 }

@@ -14,16 +14,9 @@ class ShowtimeController extends Controller
             'hall.cinema',
             'hall.seats',
         ]);
-
         $seats = $showtime->hall->seats;
-
-        // Şimdilik dolu koltuk bulunmuyor.
-        // Rezervasyon sistemine göre daha sonra doldurulacak.
         $takenSeatIds = [];
-
         $ticketTypes = TicketType::all();
-
-        // Bilet türlerini JavaScript için JSON formatına dönüştür.
         $ticketTypesJson = $ticketTypes->map(function ($type) {
             return [
                 'id' => $type->id,

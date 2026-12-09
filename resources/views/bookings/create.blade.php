@@ -29,7 +29,7 @@
 
     </div>
 
-    <form action="{{ route('bookings.store') }}" method="POST"
+    <form action="{{ route('bookings.store', $showtime) }}" method="POST"
           class="mt-6 rounded-2xl border border-neutral-800 bg-neutral-900 p-5">
 
         @csrf

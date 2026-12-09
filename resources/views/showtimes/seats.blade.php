@@ -121,10 +121,6 @@
                     Dolu
                 </span>
 
-                <span class="flex items-center gap-2">
-                    <i class="h-4 w-4 rounded-t bg-amber-900/60"></i>
-                    VIP
-                </span>
 
                 <span class="flex items-center gap-2">
                     <i class="h-4 w-4 rounded-t bg-sky-900/60"></i>

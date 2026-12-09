@@ -1,4 +1,3 @@
-{{-- Değişkenler: $movies (paginate edilmiş), $genres (Genre koleksiyonu) --}}
 @extends('layouts.app')
 
 @section('title', 'Filmler - Reel Sinema')
@@ -6,19 +5,15 @@
 @section('content')
 <div class="mx-auto max-w-7xl px-4 py-10">
     <h1 class="text-3xl font-bold tracking-tight text-white">Filmler</h1>
-
-    {{-- Durum sekmeleri --}}
     <div class="mt-6 flex flex-wrap gap-2">
         @foreach(['' => 'Tümü', 'active' => 'Vizyondakiler', 'inactive' => 'Yakında'] as $value => $label)
             <a
-            href="{{ route('home', array_merge(request()->except('page'), ['status' => $value])) }}"
+            href="{{ route('movies.index', array_merge(request()->except('page'), ['status' => $value])) }}"
                class="rounded-full px-4 py-2 text-sm transition {{ (string) request('status', '') === (string) $value ? 'bg-red-600 text-white' : 'border border-neutral-700 text-neutral-300 hover:border-neutral-500' }}">
                 {{ $label }}
             </a>
         @endforeach
     </div>
-
-    {{-- Arama ve tür filtresi --}}
     <form method="GET"  class="mt-4 flex flex-col gap-3 sm:flex-row">
         <input type="hidden" name="status" value="{{ request('status') }}">
 
@@ -35,16 +30,13 @@
 
         <button class="rounded-lg bg-red-600 px-6 py-2.5 font-medium text-white transition hover:bg-red-500">Filtrele</button>
     </form>
-
-    {{-- Film ızgarası --}}
     @if($movies->count())
         <div class="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
             @foreach($movies as $movie)
                 <x-movie-card :movie="$movie" />
             @endforeach
         </div>
-
-    <div class="mt-10">
+        <div class="mt-10">
     {{ $movies->links() }}
 </div>
     @else

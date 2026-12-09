@@ -24,18 +24,34 @@
 
             {{-- Sol: logo + ana linkler --}}
             <div class="flex items-center gap-8">
-                <a href="{{ route('home') }}" class="text-xl font-bold tracking-tight text-white">
+                <a href="{{ route('movies.index') }}" class="text-xl font-bold tracking-tight text-white">
                     REEL<span class="text-red-600">.</span>
                 </a>
 
                 <div class="hidden items-center gap-6 text-sm md:flex">
-                    @foreach($navLinks as $link)
-                            <a href="{{ route('home') }}"
-                               class="transition hover:text-white {{ request()->routeIs($link['active']) ? 'text-white' : 'text-neutral-300' }}">
-                                {{ $link['label'] }}
-                            </a>
+         <div class="hidden items-center gap-6 text-sm md:flex">
 
-                    @endforeach
+    <a href="{{ route('movies.index') }}"
+       class="transition hover:text-white {{ request()->routeIs('movies.*') ? 'text-white' : 'text-neutral-300' }}">
+        Filmler
+    </a>
+
+    <a href="{{ route('movies.index') }}"
+       class="transition hover:text-white {{ request()->routeIs('showtimes.*') ? 'text-white' : 'text-neutral-300' }}">
+        Seanslar
+    </a>
+
+    <a href="{{ route('cinemas.index') }}"
+       class="transition hover:text-white {{ request()->routeIs('cinemas.*') ? 'text-white' : 'text-neutral-300' }}">
+        Sinemalar
+    </a>
+
+    <a href="{{ route('movies.index') }}"
+       class="transition hover:text-white {{ request()->routeIs('people.*') ? 'text-white' : 'text-neutral-300' }}">
+        Oyuncular
+    </a>
+
+</div>
                 </div>
             </div>
 
@@ -68,7 +84,7 @@
                             <div class="border-b border-neutral-800 py-1 md:hidden">
                                 @foreach($navLinks as $link)
 
-                                        <a href="{{ route('home') }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">
+                                        <a href="{{ route('movies.index') }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">
                                             {{ $link['label'] }}
                                         </a>
                                 @endforeach
@@ -79,7 +95,7 @@
 
                                     <a href="{{ route('tickets.index') }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">Biletlerim</a>
 
-                                    <a href="{{ route('home') }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">Rezervasyonlarım</a>
+                                    <a href="{{ route('movies.index') }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">Rezervasyonlarım</a>
 
                             </div>
 
