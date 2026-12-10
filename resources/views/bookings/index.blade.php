@@ -1,11 +1,11 @@
 {{-- Değişkenler: $upcoming, $past (Booking koleksiyonları; showtime.movie, showtime.hall.cinema, tickets.seat yüklü) --}}
 @extends('layouts.app')
 
-@section('title', 'Biletlerim - Reel Sinema')
+@section('title', 'Rezervasyonlarım - Reel Sinema')
 
 @section('content')
 <div class="mx-auto max-w-4xl px-4 py-10" x-data="{ tab: 'upcoming' }">
-    <h1 class="text-3xl font-bold tracking-tight text-white">Biletlerim</h1>
+    <h1 class="text-3xl font-bold tracking-tight text-white">Rezervasyonlarım</h1>
 
     <div class="mt-6 flex gap-2">
         <button type="button" @click="tab = 'upcoming'"
@@ -19,7 +19,7 @@
     @foreach(['upcoming' => $upcoming, 'past' => $past] as $key => $bookings)
         <div x-show="tab === '{{ $key }}'" @if($key !== 'upcoming') x-cloak @endif class="mt-6 space-y-4">
             @forelse($bookings as $booking)
-                <a href="{{ route('tickets.show', $booking) }}"
+                <a href="{{ route('bookings.show', $booking) }}"
                    class="flex gap-4 rounded-2xl border border-neutral-800 bg-neutral-900 p-4 transition hover:border-neutral-600 {{ $key === 'past' ? 'opacity-70' : '' }}">
                     <div class="h-28 w-20 shrink-0 overflow-hidden rounded-lg bg-neutral-800">
                         @if($booking->showtime->movie->poster)
@@ -40,6 +40,24 @@
                         <p class="mt-1 text-xs text-neutral-500">Kod: {{ $booking->code }}</p>
                     </div>
                 </a>
+    @if($booking->status === 'pending')
+    <div class="flex gap-3">
+        @if($booking->expires_at < now())
+            <a href="{{ route('bookings.checkout', $booking) }}"
+               class="flex-1 rounded-lg bg-red-600 py-3 text-center font-medium text-white hover:bg-red-500">
+                Ödemeye Geç
+            </a>
+        @endif
+
+        <form method="POST" action="{{ route('bookings.destroy', $booking) }}">
+            @csrf
+            @method('DELETE')
+            <button class="rounded-lg border border-neutral-700 px-5 py-3 text-neutral-300 hover:border-red-500">
+                Kaldır
+            </button>
+        </form>
+    </div>
+@endif
             @empty
                 <div class="rounded-2xl border border-dashed border-neutral-800 p-12 text-center">
                     <p class="text-neutral-400">{{ $key === 'upcoming' ? 'Yaklaşan biletiniz yok.' : 'Geçmiş biletiniz bulunmuyor.' }}</p>
@@ -49,6 +67,8 @@
                 </div>
             @endforelse
         </div>
+
     @endforeach
 </div>
+
 @endsection

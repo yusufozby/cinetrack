@@ -8,12 +8,42 @@ use App\Models\TicketType;
 use App\Http\Services\BookingService;
 use Illuminate\Http\Request;
 use App\Models\Coupon;
+use App\Models\Ticket;
+
 class BookingController extends Controller
 {
-    /**
-     * Koltuk seçimi sayfası.
-     */
-    public function create(Showtime $showtime)
+        public function index()
+    {
+        $bookings = Booking::with([
+            'showtime.movie',
+            'showtime.hall.cinema',
+            'tickets.seat',
+        ])
+        ->where('user_id', auth()->id())
+        ->latest()
+        ->get();
+
+        $upcoming = $bookings
+            ->filter(fn ($booking) => $booking->showtime->starts_at->isFuture());
+
+        $past = $bookings
+            ->filter(fn ($booking) => $booking->showtime->starts_at->isPast());
+
+        return view('bookings.index', compact('upcoming', 'past'));
+    }
+    public function show(Booking $booking)
+    {
+
+        $booking->load([
+            'showtime.movie',
+            'showtime.hall.cinema',
+            'tickets.seat',
+        ]);
+
+        return view('bookings.show', compact('booking'));
+    }
+
+     public function create(Showtime $showtime)
     {
         $showtime->load([
             'movie',
@@ -26,26 +56,9 @@ class BookingController extends Controller
             ->orderBy('number')
             ->get();
 
-        // Bu seans için dolu veya rezerve edilmiş koltukları getir.
-        $takenSeatIds = Booking::where('showtime_id', $showtime->id)
-            ->whereIn('status', ['pending', 'paid'])
-            ->where(function ($query) {
-                $query->where('status', 'paid')
-                    ->orWhere('expires_at', '>', now());
-            })
-            ->with('tickets')
-            ->get()
-            ->flatMap(function ($booking) {
-                return $booking->tickets->pluck('seat_id');
-            })
-            ->unique()
-            ->values()
-            ->all();
-
-        // Bilet türlerini getir.
+     $takenSeatIds = $showtime->takenSeatIds();
         $ticketTypes = TicketType::all();
 
-        // JavaScript'e gönderilecek JSON verisi.
         $ticketTypesJson = $ticketTypes->toJson();
 
         return view('bookings.create', compact(
@@ -70,12 +83,6 @@ class BookingController extends Controller
             'tickets.ticketType',
         ]);
 
-        // if ($booking->expires_at < now()) {
-        //     return redirect()
-        //         ->route('tickets.index')
-        //         ->with('error', 'Rezervasyon süreniz dolmuş.');
-        // }
-
         return view('bookings.checkout', compact('booking'));
     }
 
@@ -84,22 +91,8 @@ class BookingController extends Controller
      */
     public function pay(Request $request, Booking $booking)
     {
-        abort_unless($booking->user_id === auth()->id(), 403);
 
-        if ($booking->expires_at->isPast()) {
-            return redirect()
-                ->route('tickets.index')
-                ->with('error', 'Rezervasyon süreniz dolmuş.');
-        }
 
-        if ($booking->status === 'paid') {
-            return redirect()->route('bookings.success', $booking);
-        }
-
-        return back()->with(
-            'error',
-            'Ödeme sağlayıcısı henüz yapılandırılmadı.'
-        );
     }
 
     /**
@@ -117,7 +110,7 @@ class BookingController extends Controller
             'tickets.ticketType',
         ]);
 
-        return view('booking.success', compact('booking'));
+        return view('bookings.success', compact('booking'));
     }
 
     /**
@@ -139,6 +132,27 @@ class BookingController extends Controller
         ->with('success', 'Rezervasyonunuz başarıyla oluşturuldu.');
 }
 
+
+
+public function removeTicket(Booking $booking, Ticket $ticket)
+{
+    abort_unless($booking->user_id === auth()->id(), 403);
+    abort_unless($booking->status === 'pending', 403);
+    abort_unless($ticket->booking_id === $booking->id, 404);
+
+    $ticket->delete();
+
+    // Son koltuk da silindiyse rezervasyonu kaldır
+    if (!$booking->tickets()->exists()) {
+        $booking->delete();
+        return redirect()->route('bookings.index')->with('success', 'Rezervasyon kaldırıldı.');
+    }
+
+    return back()->with('success', 'Koltuk kaldırıldı.');
+}
+
+
+
 /**
  * Rezervasyona kupon uygula.
  */
@@ -148,7 +162,7 @@ public function applyCoupon(Request $request, Booking $booking)
 
     if ($booking->status !== 'pending' || $booking->expires_at->isPast()) {
         return redirect()
-            ->route('tickets.index')
+            ->route('bookings.index')
             ->with('error', 'Rezervasyonunuz artık geçerli değil.');
     }
 
@@ -213,5 +227,14 @@ public function applyCoupon(Request $request, Booking $booking)
 
     return back()->with('success', 'Kupon başarıyla uygulandı.');
 }
+public function destroy(Booking $booking)
+{
+    abort_unless($booking->user_id === auth()->id(), 403);
+    abort_unless($booking->status === 'pending', 403);
 
+    $booking->tickets()->delete();
+    $booking->delete();
+
+    return redirect()->route('bookings.index')->with('success', 'Rezervasyon kaldırıldı.');
+}
 }

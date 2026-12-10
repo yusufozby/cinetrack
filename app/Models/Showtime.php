@@ -27,4 +27,17 @@ class Showtime extends Model
     {
         return $this->hasMany(Booking::class);
     }
+    public function takenSeatIds(): array
+{
+    // Süresi dolmuş veya geçersiz rezervasyonları temizle
+    Booking::where('showtime_id', $this->id)
+        ->where('status', '!=', 'paid')
+
+        ->get();
+
+    // Kalan her bilet = dolu koltuk
+    return Ticket::where('showtime_id', $this->id)
+        ->pluck('seat_id')
+        ->all();
+}
 }

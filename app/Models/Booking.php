@@ -41,5 +41,19 @@ public function coupon()
     ];
 
 }
+   public function totalPrice(): float
+{
+    $total = Ticket::with('ticketType')
+        ->where('booking_id', $this->id)
+
+        ->sum(function ($ticket) {
+            $rate = (float) ($ticket->ticketType->discount_rate ?? 0);
+
+            return round($ticket->price * (100 - $rate) / 100, 2);
+        })   ->get();
+
+    // kupon indirimi varsa onu da düş
+    return max(0, $total - (float) $this->discount_amount);
+}
 
 }

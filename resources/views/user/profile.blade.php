@@ -55,7 +55,7 @@
 
         <div class="flex flex-wrap gap-3 border-t border-neutral-800 pt-6">
 
-            <a href="{{ route('home') }}"
+            <a href="{{ route('movies.index') }}"
                class="rounded-lg bg-neutral-800 px-5 py-2.5 text-sm text-white transition hover:bg-neutral-700">
                 Ana Sayfa
             </a>

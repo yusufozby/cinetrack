@@ -6,7 +6,7 @@
 @section('content')
 <div class="mx-auto max-w-3xl px-4 py-10">
     <div class="flex items-center justify-between print:hidden">
-        <a href="{{ route('tickets.index') }}" class="text-sm text-neutral-400 transition hover:text-white">← Biletlerim</a>
+        <a href="{{ route('bookings.index') }}" class="text-sm text-neutral-400 transition hover:text-white">← Rezervasyonlarım</a>
         @if($booking->status === 'confirmed')
             <button type="button" onclick="window.print()" class="rounded-lg border border-neutral-700 px-4 py-2 text-sm text-white transition hover:border-neutral-500">Yazdır</button>
         @endif
@@ -20,12 +20,21 @@
         <x-status-badge :status="$booking->status" />
     </div>
 
-    @if($booking->status === 'pending' && $booking->expires_at && $booking->expires_at->isFuture())
-        <div class="mt-6 flex items-center justify-between rounded-xl border border-amber-800 bg-amber-950/50 px-4 py-3 text-sm text-amber-300 print:hidden">
-            <span>Bu rezervasyonun ödemesi tamamlanmadı.</span>
-            <a href="{{ route('bookings.checkout', $booking) }}" class="font-medium underline">Ödemeye devam et</a>
+@if($booking->status === 'pending' && $booking->expires_at && $booking->expires_at> now())
+    <div class="mt-6 flex flex-col gap-4 rounded-xl border border-amber-800 bg-amber-950/30 p-5 sm:flex-row sm:items-center sm:justify-between print:hidden">
+        <div>
+            <p class="font-semibold text-amber-300">Ödeme Bekleniyor</p>
+            <p class="mt-1 text-sm text-neutral-400">
+                Rezervasyonunuzu tamamlamak için ödemenizi gerçekleştirin.
+            </p>
         </div>
-    @endif
+
+        <a href="{{ route('bookings.checkout', $booking) }}"
+           class="inline-flex shrink-0 items-center justify-center rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500">
+            Ödemeye Geç →
+        </a>
+    </div>
+@endif
 
     <div class="mt-8 space-y-6">
         @foreach($booking->tickets as $ticket)
@@ -49,7 +58,7 @@
                 <div class="flex flex-col items-center justify-center gap-2 p-6 md:w-52">
                     <div class="flex h-32 w-32 items-center justify-center break-all rounded-lg bg-white p-2 text-center text-[10px] text-neutral-700">
                         {{-- QR için: composer require simplesoftwareio/simple-qrcode
-                             sonra bu satırı şununla değiştirin: {!! QrCode::size(112)->generate($ticket->qr_code) !!} --}}
+                            sonra bu satırı şununla değiştirin: {!! QrCode::size(112)->generate($ticket->qr_code) !!} --}}
                         {{ $ticket->qr_code ?? $booking->code . '-' . $ticket->id }}
                     </div>
                     <p class="text-xs text-neutral-500">Girişte bu kodu okutun</p>
@@ -65,5 +74,7 @@
         <span class="text-neutral-400">Toplam</span>
         <span class="text-xl font-bold text-white">{{ number_format($booking->tickets->sum('price'), 2, ',', '.') }} ₺</span>
     </div>
+
+
 </div>
 @endsection

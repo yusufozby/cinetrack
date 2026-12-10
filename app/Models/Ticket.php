@@ -30,4 +30,5 @@ class Ticket extends Model
     {
         return $this->belongsTo(TicketType::class);
     }
+
 }

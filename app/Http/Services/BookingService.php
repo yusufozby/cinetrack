@@ -85,13 +85,7 @@ class BookingService
 
                 ]);
             }
-            foreach($seatIds as $seatId) {
-                $seat = Seat::find($seatId);
-                if ($seat) {
-                    $seat->type = 'occupied';
-                    $seat->save();
-                }
-            }
+
 
 
             return $booking;

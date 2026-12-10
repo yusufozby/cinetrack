@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Showtime;
+use App\Models\Ticket;
 use App\Models\TicketType;
 
 class ShowtimeController extends Controller
@@ -15,7 +16,7 @@ class ShowtimeController extends Controller
             'hall.seats',
         ]);
         $seats = $showtime->hall->seats;
-        $takenSeatIds = [];
+       $takenSeatIds = Ticket::where('showtime_id', $showtime->id)->pluck('seat_id')->all();
         $ticketTypes = TicketType::all();
         $ticketTypesJson = $ticketTypes->map(function ($type) {
             return [

@@ -31,8 +31,8 @@
     </div>
 
     <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <a href="{{ route('tickets.show', $booking) }}" class="rounded-lg bg-red-600 px-6 py-3 font-medium text-white transition hover:bg-red-500">Biletleri Görüntüle</a>
-        <a href="{{ route('home') }}" class="rounded-lg border border-neutral-700 px-6 py-3 font-medium text-white transition hover:border-neutral-500">Ana Sayfa</a>
+        <a href="{{ route('bookings.show', $booking) }}" class="rounded-lg bg-red-600 px-6 py-3 font-medium text-white transition hover:bg-red-500">Biletleri Görüntüle</a>
+        <a href="{{ route('movies.index') }}" class="rounded-lg border border-neutral-700 px-6 py-3 font-medium text-white transition hover:border-neutral-500">Ana Sayfa</a>
     </div>
 </div>
 @endsection

@@ -93,9 +93,9 @@
                             <div class="py-1">
                                 <a href="{{ route('user.profile', auth()->user()) }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">Profilim</a>
 
-                                    <a href="{{ route('tickets.index') }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">Biletlerim</a>
+                                    <a href="{{ route('movies.index') }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">Biletlerim</a>
 
-                                    <a href="{{ route('movies.index') }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">Rezervasyonlarım</a>
+                                    <a href="{{ route('bookings.index') }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">Rezervasyonlarım</a>
 
                             </div>
 
