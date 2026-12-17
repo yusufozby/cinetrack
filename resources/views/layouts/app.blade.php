@@ -8,6 +8,56 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
     <style>[x-cloak]{display:none !important}</style>
 </head>
+<style>
+/* Renkler orijinal sayfadaki gibi; burada sadece koltuk şekilleri var */
+#seat-picker .seat-button,
+#seat-picker button[disabled]:not(#submit-button) {
+    position: relative;
+    border-radius: 12px 12px 5px 5px;
+    box-shadow: inset 0 -7px 0 #0006;
+    transition: none;
+}
+
+/* Kolçaklar */
+#seat-picker .seat-button::before,
+#seat-picker .seat-button::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    width: 7px;
+    height: 20px;
+    border-radius: 4px;
+    background: inherit;
+    filter: brightness(1.45);
+}
+#seat-picker .seat-button::before { left: -3px; }
+#seat-picker .seat-button::after { right: -3px; }
+
+/* Dolu koltuk: oturan seyirci */
+#seat-picker button[disabled]:not(#submit-button) { font-size: 0; }
+#seat-picker button[disabled]:not(#submit-button)::before,
+#seat-picker button[disabled]:not(#submit-button)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #737373;
+}
+/* kafa */
+#seat-picker button[disabled]:not(#submit-button)::before {
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+}
+/* omuzlar */
+#seat-picker button[disabled]:not(#submit-button)::after {
+    bottom: 4px;
+    width: 26px;
+    height: 13px;
+    border-radius: 13px 13px 3px 3px;
+}
+</style>
 <body class="min-h-screen bg-neutral-950 text-neutral-200 antialiased">
 
     @php
@@ -34,12 +84,7 @@
     <a href="{{ route('movies.index') }}"
        class="transition hover:text-white {{ request()->routeIs('movies.*') ? 'text-white' : 'text-neutral-300' }}">
         Filmler
-    </a>
-
-    <a href="{{ route('movies.index') }}"
-       class="transition hover:text-white {{ request()->routeIs('showtimes.*') ? 'text-white' : 'text-neutral-300' }}">
-        Seanslar
-    </a>
+         </a>
 
     <a href="{{ route('cinemas.index') }}"
        class="transition hover:text-white {{ request()->routeIs('cinemas.*') ? 'text-white' : 'text-neutral-300' }}">
@@ -93,7 +138,6 @@
                             <div class="py-1">
                                 <a href="{{ route('user.profile', auth()->user()) }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">Profilim</a>
 
-                                    <a href="{{ route('movies.index') }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">Biletlerim</a>
 
                                     <a href="{{ route('bookings.index') }}" class="block px-4 py-2 text-neutral-300 hover:bg-neutral-800 hover:text-white">Rezervasyonlarım</a>
 
@@ -132,5 +176,6 @@
     <footer class="mt-20 border-t border-neutral-800 py-8 text-center text-sm text-neutral-500">
         © {{ date('Y') }} Reel Sinema. Tüm hakları saklıdır.
     </footer>
+      @stack('scripts')
 </body>
 </html>

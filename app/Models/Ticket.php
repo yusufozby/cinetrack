@@ -30,5 +30,8 @@ class Ticket extends Model
     {
         return $this->belongsTo(TicketType::class);
     }
+    public function showtime(){
+        return $this->belongsTo(Showtime::class);
+    }
 
 }

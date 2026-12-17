@@ -12,6 +12,9 @@ use App\Models\Ticket;
 
 class BookingController extends Controller
 {
+      public function __construct(
+        private BookingService $bookingService
+    ) {}
         public function index()
     {
         $bookings = Booking::with([
@@ -24,54 +27,36 @@ class BookingController extends Controller
         ->get();
 
         $upcoming = $bookings
-            ->filter(fn ($booking) => $booking->showtime->starts_at->isFuture());
+            ->filter(fn ($booking) => $booking->expires_at->isFuture());
 
         $past = $bookings
-            ->filter(fn ($booking) => $booking->showtime->starts_at->isPast());
+            ->filter(fn ($booking) => $booking->  expires_at->isPast());
 
         return view('bookings.index', compact('upcoming', 'past'));
     }
     public function show(Booking $booking)
     {
 
-        $booking->load([
-            'showtime.movie',
-            'showtime.hall.cinema',
-            'tickets.seat',
-        ]);
+          $this->loadBooking($booking);
 
         return view('bookings.show', compact('booking'));
     }
 
-     public function create(Showtime $showtime)
+   public function update(StoreBookingRequest $request, Booking $booking)
     {
-        $showtime->load([
-            'movie',
-            'hall.cinema',
-        ]);
+        $booking = $this->bookingService->save(
+            $booking->showtime,
+            $request->validated()['seats'],
+            auth()->id(),
+            $booking
+        );
 
-        // Salondaki bütün koltukları getir.
-        $seats = $showtime->hall->seats()
-            ->orderBy('row')
-            ->orderBy('number')
-            ->get();
-
-     $takenSeatIds = $showtime->takenSeatIds();
-        $ticketTypes = TicketType::all();
-
-        $ticketTypesJson = $ticketTypes->toJson();
-
-        return view('bookings.create', compact(
-            'showtime',
-            'seats',
-            'takenSeatIds',
-            'ticketTypesJson'
-        ));
+        return redirect()
+            ->route('bookings.checkout', $booking)
+            ->with('success', 'Rezervasyonunuz güncellendi.');
     }
 
-    /**
-     * Rezervasyon ödeme sayfası.
-     */
+
     public function checkout(Booking $booking)
     {
         abort_unless($booking->user_id === auth()->id(), 403);
@@ -86,18 +71,6 @@ class BookingController extends Controller
         return view('bookings.checkout', compact('booking'));
     }
 
-    /**
-     * Ödeme işlemi.
-     */
-    public function pay(Request $request, Booking $booking)
-    {
-
-
-    }
-
-    /**
-     * Başarılı ödeme sayfası.
-     */
     public function success(Booking $booking)
     {
         abort_unless($booking->user_id === auth()->id(), 403);
@@ -113,15 +86,9 @@ class BookingController extends Controller
         return view('bookings.success', compact('booking'));
     }
 
-    /**
-     * Yeni rezervasyon oluştur.
-     */
-  public function store(
-    StoreBookingRequest $request,
-    Showtime $showtime,
-    BookingService $bookingService
-) {
-    $booking = $bookingService->create(
+public function store(StoreBookingRequest $request, Showtime $showtime)
+{
+    $booking = $this->bookingService->save(
         $showtime,
         $request->validated()['seats'],
         auth()->id()
@@ -236,5 +203,14 @@ public function destroy(Booking $booking)
     $booking->delete();
 
     return redirect()->route('bookings.index')->with('success', 'Rezervasyon kaldırıldı.');
+}
+private function loadBooking(Booking $booking): Booking
+{
+    return $booking->load([
+        'showtime.movie',
+        'showtime.hall.cinema',
+        'tickets.seat',
+        'tickets.ticketType',
+    ]);
 }
 }

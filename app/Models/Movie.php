@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Laravel\Scout\Searchable;
 
 class Movie extends Model
 {
-    use HasFactory;
+    use HasFactory,Searchable;
 
     protected $fillable = [
         'title',
@@ -21,6 +22,18 @@ class Movie extends Model
         'language',
         'status',
     ];
+    public function toSearchableArray(): array
+{
+    return [
+        'id' => $this->id,
+        'title' => $this->title,
+        'slug' => $this->slug,
+        'description' => $this->description,
+        'release_date' => $this->release_date?->toDateString(),
+        'language' => $this->language,
+        'status' => $this->status,
+    ];
+}
 public function genre()
 {
     return $this->belongsTo(Genre::class);

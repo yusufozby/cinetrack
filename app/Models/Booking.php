@@ -21,6 +21,7 @@ protected $fillable = [
     {
         return $this->belongsTo(User::class);
     }
+
 public function coupon()
 {
     return $this->belongsTo(Coupon::class);
@@ -41,19 +42,25 @@ public function coupon()
     ];
 
 }
-   public function totalPrice(): float
+
+public function totalPrice(): float
 {
-    $total = Ticket::with('ticketType')
+    $tickets = Ticket::with('ticketType')
         ->where('booking_id', $this->id)
+        ->get();
 
-        ->sum(function ($ticket) {
-            $rate = (float) ($ticket->ticketType->discount_rate ?? 0);
+    $total = $tickets->sum(function ($ticket) {
 
-            return round($ticket->price * (100 - $rate) / 100, 2);
-        })   ->get();
+        $rate = (float) ($ticket->ticketType->discount_rate ?? 0);
 
-    // kupon indirimi varsa onu da düş
-    return max(0, $total - (float) $this->discount_amount);
+        return round(
+            $ticket->price * (100 - $rate) / 100,
+            2
+        );
+
+    });
+
+    // Kupon indirimi
+    return max(0, round($total - (float) $this->discount_amount, 2));
 }
-
 }

@@ -9,7 +9,7 @@
 <body class="min-h-screen bg-neutral-950 text-neutral-200 antialiased">
     <div class="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,_rgba(220,38,38,0.15),_transparent_60%)] px-4 py-10">
         <div class="w-full max-w-md">
-            <a href="{{ route('home') }}" class="mb-8 block text-center text-3xl font-bold tracking-tight text-white">
+            <a href="{{ route('movies.index') }}" class="mb-8 block text-center text-3xl font-bold tracking-tight text-white">
                 REEL<span class="text-red-600">.</span>
             </a>
 

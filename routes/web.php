@@ -37,13 +37,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/profil', [UserController::class, 'showProfile'])->name('user.profile');
     Route::get('/rezervasyonlarım', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/rezervasyon/{booking}', [BookingController::class, 'show'])->name('bookings.show');
-    Route::get('/rezervasyon/{showtime}/oluştur', [BookingController::class, 'create'])->name('bookings.create');
+    Route::put('/rezervasyon/{booking}/update',[BookingController::class,'update'])->name('bookings.update');
     Route::get('/seans/{showtime}/koltuklar', [ShowtimeController::class, 'seats'])->name('showtimes.seats');
+    Route::get('/seans/{booking}/koltuklar/guncelle',[ShowtimeController::class,'edit'])->name('showtimes.seats.edit');
     Route::get('/rezervasyon/{booking}/odeme', [BookingController::class, 'checkout'])->name('bookings.checkout');
     Route::get('/rezervasyon/{booking}/success', [BookingController::class, 'success'])->name('bookings.success');
     Route::post('/seans/{showtime}/rezervasyon', [BookingController::class, 'store'])->name('bookings.store');
     Route::post('/rezervasyon/{booking}/odeme', [PaymentController::class, 'pay'])->name('bookings.pay');
     Route::post('/rezervasyon/{booking}/kupon', [BookingController::class, 'applyCoupon'])->name('bookings.coupon');
     Route::delete('/rezervasyon/{booking}', [BookingController::class, 'destroy'])->name('bookings.destroy');
+
 Route::delete('/rezervasyon/{booking}/koltuk/{ticket}', [BookingController::class, 'removeTicket'])->name('bookings.tickets.destroy');
 });
